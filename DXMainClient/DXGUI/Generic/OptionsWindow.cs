@@ -58,7 +58,7 @@ namespace DTAClient.DXGUI.Generic
             tabControl.Name = "tabControl";
             tabControl.ClientRectangle = new Rectangle(12, 12, 0, 23);
             tabControl.FontIndex = 1;
-            tabControl.ClickSound = new EnhancedSoundEffect("button.wav");
+            tabControl.ClickSound = new EnhancedSoundEffect("Audio/SE/button.wav");
             tabControl.AddTab("Display".L10N("Client:DTAConfig:TabDisplay"), tabWidth);
             tabControl.AddTab("Audio".L10N("Client:DTAConfig:TabAudio"), tabWidth);
             tabControl.AddTab("Game".L10N("Client:DTAConfig:TabGame"), tabWidth);
