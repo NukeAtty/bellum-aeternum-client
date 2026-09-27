@@ -27,14 +27,10 @@ namespace DTAClient.DXGUI.Generic
         public event EventHandler OnForceUpdate;
 
         private const int DISPLAY_INDEX = 0;
-        private const int AUDIO_INDEX = 1;
-        private const int GAME_INDEX = 2;
-        private const int CNCNET_INDEX = 3;
-        private const int STORAGE_INDEX = 4;
-        private const int UPDATER_INDEX = 5;
-        private const int COMPONENTS_INDEX = 6;
+        private const int UPDATER_INDEX = 4;
+        private const int COMPONENTS_INDEX = 5;
 
-        private XNAClientTabControl tabControl;
+        private VerticalTabControl tabControl;
 
         private XNAOptionsPanel[] optionsPanels;
         private ComponentsPanel componentsPanel;
@@ -49,25 +45,14 @@ namespace DTAClient.DXGUI.Generic
         public override void Initialize()
         {
             Name = "OptionsWindow";
-            ClientRectangle = new Rectangle(0, 0, 576, 475);
+            ClientRectangle = new Rectangle(0, 0, 576 + UIDesignConstants.BUTTON_WIDTH_92, 475);
             BackgroundTexture = AssetLoader.LoadTextureUncached("optionsbg.png");
 
-            const int tabWidth = UIDesignConstants.BUTTON_WIDTH_78;
-
-            tabControl = new XNAClientTabControl(WindowManager);
+            tabControl = new VerticalTabControl(WindowManager);
             tabControl.Name = "tabControl";
-            tabControl.ClientRectangle = new Rectangle(12, 12, 0, 23);
+            tabControl.ClientRectangle = new Rectangle(12, 12, 0, 0);
             tabControl.FontIndex = 1;
             tabControl.ClickSound = new EnhancedSoundEffect("Audio/SE/button.wav");
-            tabControl.AddTab("Display".L10N("Client:DTAConfig:TabDisplay"), tabWidth);
-            tabControl.AddTab("Audio".L10N("Client:DTAConfig:TabAudio"), tabWidth);
-            tabControl.AddTab("Game".L10N("Client:DTAConfig:TabGame"), tabWidth);
-            tabControl.AddTab("CnCNet".L10N("Client:DTAConfig:TabCnCNet"), tabWidth);
-            tabControl.AddTab("Storage".L10N("Client:DTAConfig:TabStorage"), tabWidth);
-            tabControl.AddTab("Updater".L10N("Client:DTAConfig:TabUpdater"), tabWidth);
-            tabControl.AddTab("Addons".L10N("Client:DTAConfig:TabAddons"), tabWidth);
-
-            tabControl.SelectedTabIndex = DISPLAY_INDEX;
             tabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
 
             var btnCancel = new XNAClientButton(WindowManager);
@@ -94,18 +79,10 @@ namespace DTAClient.DXGUI.Generic
                 new AudioOptionsPanel(WindowManager, UserINISettings.Instance),
                 new GameOptionsPanel(WindowManager, UserINISettings.Instance, topBar),
                 new CnCNetOptionsPanel(WindowManager, UserINISettings.Instance, gameCollection, tunnelHandler),
-                new StorageOptionsPanel(WindowManager, UserINISettings.Instance),
                 updaterOptionsPanel,
                 componentsPanel,
+                new StorageOptionsPanel(WindowManager, UserINISettings.Instance),
             };
-
-            if (ClientConfiguration.Instance.ModMode || Updater.UpdateMirrors == null || Updater.UpdateMirrors.Count < 1)
-            {
-                tabControl.Tabs[UPDATER_INDEX].Selectable = false;
-                tabControl.Tabs[COMPONENTS_INDEX].Selectable = false;
-            }
-            else if (Updater.CustomComponents == null || Updater.CustomComponents.Count < 1)
-                tabControl.Tabs[COMPONENTS_INDEX].Selectable = false;
 
             foreach (var panel in optionsPanels)
             {
@@ -122,6 +99,14 @@ namespace DTAClient.DXGUI.Generic
 
             base.Initialize();
 
+            if (ClientConfiguration.Instance.ModMode || Updater.UpdateMirrors == null || Updater.UpdateMirrors.Count < 1)
+            {
+                tabControl.MakeUnselectable(UPDATER_INDEX);
+                tabControl.MakeUnselectable(COMPONENTS_INDEX);
+            }
+            else if (Updater.CustomComponents == null || Updater.CustomComponents.Count < 1)
+                tabControl.MakeUnselectable(COMPONENTS_INDEX);
+
             CenterOnParent();
         }
 
@@ -134,10 +119,34 @@ namespace DTAClient.DXGUI.Generic
         /// <param name="iniFile">The INI file.</param>
         protected override void GetINIAttributes(IniFile iniFile)
         {
+            BuildTabs(iniFile);
+
             base.GetINIAttributes(iniFile);
 
             foreach (var panel in optionsPanels)
                 panel.ParseUserOptions(iniFile);
+        }
+
+        private const string TAB_SECTION_PREFIX = "OptionsWindowTab";
+
+        private static readonly string[] DefaultTabs =
+        {
+            "Display", "Audio", "Game", "CnCNet", "Updater", "Components", "Storage",
+        };
+
+        private void BuildTabs(IniFile iniFile)
+        {
+            for (int i = 0; i < DefaultTabs.Length; i++)
+            {
+                string section = TAB_SECTION_PREFIX + i;
+
+                string text = iniFile.GetStringValue(section, "Text", DefaultTabs[i]);
+                int width = iniFile.GetIntValue(section, "Width", UIDesignConstants.BUTTON_WIDTH_92);
+                string texture = iniFile.GetStringValue(section, "Texture", width + "pxtab");
+                string pressedTexture = iniFile.GetStringValue(section, "TexturePressed", texture + "_c");
+
+                tabControl.AddTab(text.L10N($"Client:DTAConfig:Tab{text}"), width, texture, pressedTexture);
+            }
         }
 
         private void TabControl_SelectedIndexChanged(object sender, EventArgs e)
@@ -145,8 +154,8 @@ namespace DTAClient.DXGUI.Generic
             foreach (var panel in optionsPanels)
                 panel.Disable();
 
-            optionsPanels[tabControl.SelectedTabIndex].Enable();
-            optionsPanels[tabControl.SelectedTabIndex].RefreshPanel();
+            optionsPanels[tabControl.SelectedTab].Enable();
+            optionsPanels[tabControl.SelectedTab].RefreshPanel();
         }
 
         private void BtnBack_LeftClick(object sender, EventArgs e)
@@ -305,7 +314,7 @@ namespace DTAClient.DXGUI.Generic
             foreach (var panel in optionsPanels)
                 panel.Disable();
 
-            tabControl.SelectedTabIndex = COMPONENTS_INDEX;
+            tabControl.SelectedTab = COMPONENTS_INDEX;
         }
 
         public void InstallCustomComponent(int id) => componentsPanel.InstallComponent(id);
