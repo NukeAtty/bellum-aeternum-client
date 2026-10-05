@@ -456,6 +456,7 @@ namespace DTAClient.DXGUI
                             .AddTransientXnaControl<XNAClientScrollPanel>()
                             .AddTransientXnaControl<XNALinkButton>()
                             .AddTransientXnaControl<XNAExtraPanel>()
+                            .AddTransientXnaControl<XNARotatingBackground>()
                             .AddTransientXnaControl<XNACheckBox>()
                             .AddTransientXnaControl<XNADropDown>()
                             .AddTransientXnaControl<XNALabel>()
