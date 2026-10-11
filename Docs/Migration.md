@@ -25,7 +25,7 @@ This document lists all the breaking changes and how to address them. Each secti
 
 - **Game modes with `MultiplayerOnly=yes` are hidden from the Skirmish lobby.** They no longer appear in the Skirmish lobby's game-mode filter. LAN and CnCNet lobbies are unaffected.
 
-- **The player count now follows the selected map's maximum player count.** When switching to a map whose `MaxPlayers` is lower than the current number of players, AI players are removed first, and then any excess human players are removed from the bottom of the list upwards (in multiplayer lobbies, the host kicks them). In addition, AI players can no longer become spectators, and the number of AI players can no longer exceed the map's maximum player count.
+- **Spectators no longer count toward the map’s player limit.** When a smaller map is selected, the host removes AI players first. Excess human players become spectators on regular maps. On co-op maps the host removes excess players from the room. The room limit still applies to all participants.
 
 - **Options window tabs are now configurable via INI.** The tabs can be defined with `[OptionsWindowTab0]` … `[OptionsWindowTab6]` sections in `OptionsWindow.ini`, each supporting `Text`, `Width`, `Texture` and `TexturePressed`. Additionally, setting `Vertical=yes` in `[tabControl]` lays the tabs out vertically instead of horizontally. The tab layout is now implemented in the `ClientGUI.ClientTabControl` control, so no `Rampastring.XNAUI` submodule changes are required.
 
