@@ -27,6 +27,12 @@ namespace DTAClient.Domain
         public int CustomMissionID { get; private set; }
 
         /// <summary>
+        /// The scenario file name stored in the saved game (for example "SOV05SMD.MAP"),
+        /// or null when it could not be determined.
+        /// </summary>
+        public string? Scenario { get; private set; }
+
+        /// <summary>
         /// Reads and sets the saved game's name and last modified date, and returns true if succesful.
         /// </summary>
         /// <returns>True if parsing the info was succesful, otherwise false.</returns>
@@ -44,6 +50,7 @@ namespace DTAClient.Domain
 
                     GUIName = metadata.Description;
                     CustomMissionID = metadata.CustomMissionID;
+                    Scenario = metadata.Scenario;
                 }
 
                 LastModified = savedGameFileInfo.LastWriteTime;

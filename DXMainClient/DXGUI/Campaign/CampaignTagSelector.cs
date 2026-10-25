@@ -31,6 +31,21 @@ namespace DTAClient.DXGUI.Campaign
         /// <summary>Whether this window or the campaign selector it opens is showing.</summary>
         public bool IsOpen => Enabled || CampaignSelector.Enabled;
 
+        /// <summary>
+        /// Raised when the user wants to open the saved game loading window.
+        /// </summary>
+        public event EventHandler LoadGameRequested
+        {
+            add => CampaignSelector.LoadGameRequested += value;
+            remove => CampaignSelector.LoadGameRequested -= value;
+        }
+
+        /// <summary>
+        /// Arms the campaign achievement processor for a mission resumed from a save.
+        /// </summary>
+        public void BeginAchievementTrackingForLoadedMission(Mission mission) =>
+            this.CampaignSelector.BeginAchievementTrackingForLoadedMission(mission);
+
         protected XNAClientButton btnCancel;
         protected XNAClientButton btnShowAllMission;
 

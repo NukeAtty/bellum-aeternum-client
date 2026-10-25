@@ -601,7 +601,7 @@ namespace DTAClient.DXGUI.Generic
         /// </summary>
         private bool CanOpenDroppedReplay()
         {
-            if (!topBar.Enabled || gameInProgressWindow.Enabled || campaignTagSelector.IsOpen)
+            if (!topBar.Enabled || GameProcessLogic.IsGameProcessRunning || gameInProgressWindow.Enabled || campaignTagSelector.IsOpen)
                 return false;
 
             ISwitchable topMostPrimary = topBar.GetTopMostPrimarySwitchable();
@@ -705,6 +705,8 @@ namespace DTAClient.DXGUI.Generic
                 extrasWindow,
             })
                 DarkeningPanel.AddAndInitializeWithControl(WindowManager, control);
+
+            campaignTagSelector.LoadGameRequested += CampaignTagSelector_LoadGameRequested;
 
             optionsWindow.SetTopBar(topBar);
             DarkeningPanel.AddAndInitializeWithControl(WindowManager, optionsWindow);
@@ -1063,7 +1065,16 @@ namespace DTAClient.DXGUI.Generic
             => campaignTagSelector.Open();
 
         private void BtnLoadGame_LeftClick(object sender, EventArgs e)
-            => gameLoadingWindow.Enable();
+        {
+            gameLoadingWindow.CloseAfterLaunch = false;
+            gameLoadingWindow.Open();
+        }
+
+        private void CampaignTagSelector_LoadGameRequested(object sender, EventArgs e)
+        {
+            gameLoadingWindow.CloseAfterLaunch = true;
+            gameLoadingWindow.Open();
+        }
 
         private void BtnLan_LeftClick(object sender, EventArgs e)
         {
@@ -1112,8 +1123,7 @@ namespace DTAClient.DXGUI.Generic
 
         private void HandleGameProcessExited()
         {
-            gameLoadingWindow.ListSaves();
-            gameLoadingWindow.Disable();
+            gameLoadingWindow.RefreshAfterGameProcessExited();
             gameInProgressWindow.Disable();
 
             // If music is disabled on menus, check if the main menu is the top-most
