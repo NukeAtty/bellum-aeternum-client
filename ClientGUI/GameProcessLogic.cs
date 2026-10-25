@@ -26,10 +26,22 @@ namespace ClientGUI
         public static bool SingleCoreAffinity { get; set; }
 
         /// <summary>
+        /// When set, the game-in-progress overlay is not shown for the next
+        /// launched game so that the underlying client UI stays visible.
+        /// The flag is consumed by the game-in-progress window when the game
+        /// process starts.
+        /// </summary>
+        public static bool SuppressGameInProgressWindow { get; set; }
+
+        /// <summary>
         /// Starts the main game process.
         /// </summary>
-        public static void StartGameProcess(WindowManager windowManager)
+        /// <param name="suppressGameInProgressWindow">If true, the game-in-progress
+        /// overlay is not shown so that the underlying client UI stays visible.</param>
+        public static void StartGameProcess(WindowManager windowManager, bool suppressGameInProgressWindow = false)
         {
+            SuppressGameInProgressWindow = suppressGameInProgressWindow;
+
             Logger.Log("About to launch main game executable.");
 
             // In the relatively unlikely event that INI preprocessing is still going on, just wait until it's done.

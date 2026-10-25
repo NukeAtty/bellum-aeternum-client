@@ -634,6 +634,8 @@ namespace DTAClient.DXGUI.Generic
             })
                 DarkeningPanel.AddAndInitializeWithControl(WindowManager, control);
 
+            campaignTagSelector.LoadGameRequested += CampaignTagSelector_LoadGameRequested;
+
             optionsWindow.SetTopBar(topBar);
             DarkeningPanel.AddAndInitializeWithControl(WindowManager, optionsWindow);
             WindowManager.AddAndInitializeControl(privateMessagingPanel);
@@ -991,7 +993,16 @@ namespace DTAClient.DXGUI.Generic
             => campaignTagSelector.Open();
 
         private void BtnLoadGame_LeftClick(object sender, EventArgs e)
-            => gameLoadingWindow.Enable();
+        {
+            gameLoadingWindow.CloseAfterLaunch = false;
+            gameLoadingWindow.Enable();
+        }
+
+        private void CampaignTagSelector_LoadGameRequested(object sender, EventArgs e)
+        {
+            gameLoadingWindow.CloseAfterLaunch = true;
+            gameLoadingWindow.Enable();
+        }
 
         private void BtnLan_LeftClick(object sender, EventArgs e)
         {
@@ -1040,8 +1051,7 @@ namespace DTAClient.DXGUI.Generic
 
         private void HandleGameProcessExited()
         {
-            gameLoadingWindow.ListSaves();
-            gameLoadingWindow.Disable();
+            gameLoadingWindow.RefreshAfterGameProcessExited();
             gameInProgressWindow.Disable();
 
             // If music is disabled on menus, check if the main menu is the top-most

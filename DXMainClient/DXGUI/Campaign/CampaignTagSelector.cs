@@ -28,6 +28,21 @@ namespace DTAClient.DXGUI.Campaign
         public IReadOnlyDictionary<int, Mission> UniqueIDToMissions => CampaignSelector.UniqueIDToMissions;
         public IReadOnlyCollection<Mission> AllMissions => CampaignSelector.AllMissions;
 
+        /// <summary>
+        /// Raised when the user wants to open the saved game loading window.
+        /// </summary>
+        public event EventHandler LoadGameRequested
+        {
+            add => CampaignSelector.LoadGameRequested += value;
+            remove => CampaignSelector.LoadGameRequested -= value;
+        }
+
+        /// <summary>
+        /// Arms the campaign achievement processor for a mission resumed from a save.
+        /// </summary>
+        public void BeginAchievementTrackingForLoadedMission(Mission mission) =>
+            this.CampaignSelector.BeginAchievementTrackingForLoadedMission(mission);
+
         protected XNAClientButton btnCancel;
         protected XNAClientButton btnShowAllMission;
 

@@ -50,6 +50,11 @@ namespace DTAClient.DXGUI.Campaign
         private DiscordHandler discordHandler;
         private CampaignTagSelector campaignTagSelector;
 
+        /// <summary>
+        /// Raised when the user wants to open the saved game loading window.
+        /// </summary>
+        public event EventHandler LoadGameRequested;
+
         private List<Mission> selectedMissions = [];
 
         private XNAPanel pnlMissionPreview;
@@ -62,6 +67,7 @@ namespace DTAClient.DXGUI.Campaign
         private XNAClientButton btnLaunch;
         private XNAClientButton btnCancel;
         private XNAClientButton btnReturn;
+        private XNAClientButton btnLoadGame;
         private XNATextBlock tbMissionDescription;
         private XNALabel lblMissionTitle;
         private XNALabel lblMissionLocation;
@@ -284,6 +290,13 @@ namespace DTAClient.DXGUI.Campaign
             btnCancel.Text = "Cancel".L10N("Client:Main:ButtonCancel");
             btnCancel.LeftClick += BtnCancel_LeftClick;
 
+            btnLoadGame = new XNAClientButton(WindowManager);
+            btnLoadGame.Name = nameof(btnLoadGame);
+            btnLoadGame.ClientRectangle = new Rectangle(12, Height - 52,
+                UIDesignConstants.BUTTON_WIDTH_180, UIDesignConstants.BUTTON_HEIGHT_40);
+            btnLoadGame.Text = "Load Game".L10N("Client:Main:LoadGame");
+            btnLoadGame.LeftClick += BtnLoadGame_LeftClick;
+
             if (pnlMissionPreviewEnabled)
             {
                 pnlMissionPreview = new XNAPanel(WindowManager);
@@ -313,6 +326,7 @@ namespace DTAClient.DXGUI.Campaign
             AddChild(lblDifficultyLevel);
             AddChild(btnLaunch);
             AddChild(btnCancel);
+            AddChild(btnLoadGame);
             AddChild(trbDifficultySelector);
             AddChild(lblEasy);
             AddChild(lblNormal);
@@ -340,6 +354,8 @@ namespace DTAClient.DXGUI.Campaign
 
             // Center on screen
             CenterOnParent();
+
+            PositionLoadGameButton();
 
             trbDifficultySelector.Value = UserINISettings.Instance.Difficulty;
 
@@ -469,6 +485,33 @@ namespace DTAClient.DXGUI.Campaign
         {
             SaveSettings();
             Disable();
+        }
+
+        private void BtnLoadGame_LeftClick(object sender, EventArgs e) =>
+            LoadGameRequested?.Invoke(this, EventArgs.Empty);
+
+        /// <summary>
+        /// Places the load game button in the bottom-left corner, aligned with
+        /// the bottom margin of the launch button. The position can be overridden
+        /// with the [btnLoadGame] section of CampaignSelector.ini.
+        /// </summary>
+        private void PositionLoadGameButton()
+        {
+            List<string> keys = ThemeIni?.GetSectionKeys(nameof(btnLoadGame));
+
+            if (keys != null &&
+                keys.Any(key => key == "Location" || key == "X" || key == "Y" ||
+                    key == "DistanceFromRightBorder" || key == "DistanceFromBottomBorder"))
+            {
+                return;
+            }
+
+            int bottomMargin = Height - btnLaunch.Bottom;
+            btnLoadGame.ClientRectangle = new Rectangle(
+                lbCampaignList.X,
+                Height - bottomMargin - btnLoadGame.Height,
+                btnLoadGame.Width,
+                btnLoadGame.Height);
         }
 
         private void BtnReturn_LeftClick(object sender, EventArgs e)
@@ -632,7 +675,7 @@ namespace DTAClient.DXGUI.Campaign
             discordHandler.UpdatePresence(mission.UntranslatedGUIName, difficultyName, mission.IconPath, true);
             GameProcessLogic.GameProcessExited += GameProcessExited_Callback;
 
-            GameProcessLogic.StartGameProcess(WindowManager);
+            GameProcessLogic.StartGameProcess(WindowManager, !ClientConfiguration.Instance.ReturnToMainMenuOnMissionLaunch);
         }
 
         public static void ApplyCampaignForcedSpawnIniOptions(IniFile spawnIni, IniFile gameOptionsIni)
@@ -716,6 +759,7 @@ namespace DTAClient.DXGUI.Campaign
         {
             btnLaunch.AllowClick = enabled;
             btnCancel.AllowClick = enabled;
+            btnLoadGame.AllowClick = enabled;
             lbCampaignList.Enabled = enabled;
             trbDifficultySelector.Enabled = enabled;
 
@@ -854,6 +898,33 @@ namespace DTAClient.DXGUI.Campaign
             {
                 ScenarioVariables.EraseSection(mission.Scenario);
             }
+        }
+
+        /// <summary>
+        /// Arms achievement tracking for a mission that is being resumed from a saved
+        /// game. Loading a save does not go through <see cref="LaunchMission"/>, so
+        /// without this the mission result written to locals.ini would never be
+        /// processed. Any stale locals.ini section for the scenario is erased first so
+        /// that the engine has to write a fresh result when the loaded mission ends.
+        /// </summary>
+        public void BeginAchievementTrackingForLoadedMission(Mission mission)
+        {
+            if (mission == null || string.IsNullOrEmpty(mission.Scenario))
+                return;
+
+            missionBeingLaunched = mission;
+            missionLaunchDifficulty = mission.PlayerAlwaysOnNormalDifficulty
+                ? 1
+                : UserINISettings.Instance.Difficulty.Value;
+            missionLaunchTime = DateTime.Now;
+
+            ScenarioVariables.EraseSection(mission.Scenario);
+
+            GameProcessLogic.GameProcessExited -= GameProcessExited_Callback;
+            GameProcessLogic.GameProcessExited += GameProcessExited_Callback;
+
+            Logger.Log($"CampaignAchievements: tracking loaded save for {mission.Scenario}, " +
+                $"expected level {missionLaunchDifficulty + 1}.");
         }
 
         private void GameProcessExited_Callback()

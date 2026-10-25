@@ -38,6 +38,19 @@ namespace DTAClient.DXGUI.Generic
 
         private List<SavedGame> savedGames = new List<SavedGame>();
 
+        /// <summary>
+        /// Whether the window should stay visible after the launched game exits
+        /// instead of returning to the main menu.
+        /// </summary>
+        public bool ShouldRemainOpenAfterGameExit { get; set; }
+
+        /// <summary>
+        /// Whether the window should close when a saved game is launched.
+        /// Used when the window was opened from the campaign selector so that
+        /// the mission selection screen remains visible instead.
+        /// </summary>
+        public bool CloseAfterLaunch { get; set; }
+
         public override void Initialize()
         {
             Name = "GameLoadingWindow";
@@ -110,12 +123,29 @@ namespace DTAClient.DXGUI.Generic
             Disable();
         }
 
+        private void ToggleControls(bool enabled)
+        {
+            lbSaveGameList.Enabled = enabled;
+            btnCancel.AllowClick = enabled;
+
+            bool canUseSelectedSave = enabled && lbSaveGameList.SelectedIndex >= 0;
+            btnLaunch.AllowClick = canUseSelectedSave;
+            btnDelete.AllowClick = canUseSelectedSave;
+        }
+
         private void BtnLaunch_LeftClick(object sender, EventArgs e)
         {
             SavedGame sg = savedGames[lbSaveGameList.SelectedIndex];
             Logger.Log("Loading saved game " + sg.FileName);
 
             Mission mission = campaignTagSelector.UniqueIDToMissions.GetValueOrDefault(sg.CustomMissionID, null);
+
+            Mission achievementMission = mission;
+            if (achievementMission == null && !string.IsNullOrEmpty(sg.Scenario))
+            {
+                achievementMission = campaignTagSelector.AllMissions.FirstOrDefault(m =>
+                    string.Equals(Path.GetFileName(m.Scenario), sg.Scenario, StringComparison.OrdinalIgnoreCase));
+            }
 
             CustomMissionHelper.DeleteSupplementalMissionFiles();
 
@@ -171,10 +201,20 @@ namespace DTAClient.DXGUI.Generic
 
             discordHandler.UpdatePresence(sg.GUIName, true);
 
-            Disable();
+            ShouldRemainOpenAfterGameExit = !CloseAfterLaunch &&
+                !ClientConfiguration.Instance.ReturnToMainMenuOnMissionLaunch;
+
+            if (ShouldRemainOpenAfterGameExit)
+                ToggleControls(false);
+            else
+                Disable();
+
             GameProcessLogic.GameProcessExited += GameProcessExited_Callback;
 
-            GameProcessLogic.StartGameProcess(WindowManager);
+            if (achievementMission != null)
+                campaignTagSelector.BeginAchievementTrackingForLoadedMission(achievementMission);
+
+            GameProcessLogic.StartGameProcess(WindowManager, ShouldRemainOpenAfterGameExit);
         }
 
         private void BtnDelete_LeftClick(object sender, EventArgs e)
@@ -213,6 +253,25 @@ namespace DTAClient.DXGUI.Generic
             CustomMissionHelper.DeleteSupplementalMissionFiles();
 
             discordHandler.UpdatePresence();
+        }
+
+        /// <summary>
+        /// Refreshes the save list and either keeps the window open or returns
+        /// to the main menu after the launched game has exited.
+        /// </summary>
+        public void RefreshAfterGameProcessExited()
+        {
+            ListSaves();
+
+            if (ShouldRemainOpenAfterGameExit)
+            {
+                ShouldRemainOpenAfterGameExit = false;
+                ToggleControls(true);
+            }
+            else
+            {
+                Disable();
+            }
         }
 
         public void ListSaves()

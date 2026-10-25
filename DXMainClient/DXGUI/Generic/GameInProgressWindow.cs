@@ -94,6 +94,9 @@ namespace DTAClient.DXGUI
 
         private void SharedUILogic_GameProcessStarted()
         {
+            bool suppressOverlay = GameProcessLogic.SuppressGameInProgressWindow;
+            GameProcessLogic.SuppressGameInProgressWindow = false;
+
             if (ClientConfiguration.Instance.ClientGameType == ClientType.Ares)
             {
                 debugSnapshotDirectories = GetAllDebugSnapshotDirectories();
@@ -116,11 +119,19 @@ namespace DTAClient.DXGUI
                 }
             }
 
-            Visible = true;
-            Enabled = true;
-            WindowManager.Cursor.Visible = false;
-            nativeCursorUsed = Game.IsMouseVisible;
-            Game.IsMouseVisible = false;
+            if (!suppressOverlay)
+            {
+                Visible = true;
+                Enabled = true;
+                WindowManager.Cursor.Visible = false;
+                nativeCursorUsed = Game.IsMouseVisible;
+                Game.IsMouseVisible = false;
+            }
+            else
+            {
+                nativeCursorUsed = Game.IsMouseVisible;
+            }
+
             ProgramConstants.IsInGame = true;
             savedIsFixedTimeStep = Game.IsFixedTimeStep;
             Game.IsFixedTimeStep = true;
