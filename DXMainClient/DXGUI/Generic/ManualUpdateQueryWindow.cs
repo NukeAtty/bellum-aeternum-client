@@ -37,7 +37,7 @@ namespace DTAClient.DXGUI.Generic
             var btnDownload = new XNAClientButton(WindowManager);
             btnDownload.Name = nameof(btnDownload);
             btnDownload.ClientRectangle = new Rectangle(12, 110, 110, 23);
-            btnDownload.Text = "View Downloads".L10N("Client:Main:ButtonViewDownloads");
+            btnDownload.Text = "Download".L10N("Client:Main:ButtonViewDownloads");
             btnDownload.LeftClick += BtnDownload_LeftClick;
 
             var btnClose = new XNAClientButton(WindowManager);

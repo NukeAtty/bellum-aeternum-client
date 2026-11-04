@@ -10,6 +10,10 @@
 # Theme images (includes Icons/Sides/*.png and Campaign/Preview/*.png).
 *.png
 
+# UI sound effects. Main menu BGM (.wma/.ogg) is intentionally NOT packed:
+# Song.FromUri requires a real file on disk, so packed BGM would not play.
+Audio/SE/*.wav
+
 # Client-side INI files (theme, window layouts and game options).
 # Do NOT add ClientDefinitions.ini, Renderers.ini, Fonts.ini,
 # GameCollectionConfig.ini, FHCConfig.ini or UpdaterConfig.ini - those are read
@@ -18,6 +22,7 @@ DTACnCNetClient.ini
 GlobalThemeSettings.ini
 GameOptions.ini
 GenericWindow.ini
+ForbiddenFilesWindow.ini
 MainMenu.ini
 OptionsWindow.ini
 CampaignSelector.ini

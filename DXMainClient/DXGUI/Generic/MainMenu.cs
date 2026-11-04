@@ -499,9 +499,59 @@ namespace DTAClient.DXGUI.Generic
                     "The mod won't work correctly without those files removed.".L10N("Client:Main:InterferingFilesDetectedTextNonTS2");
                 }
 
-                XNAMessageBox.Show(WindowManager, "Interfering Files Detected".L10N("Client:Main:InterferingFilesDetectedTitle"), description);
+                var forbiddenFilesWindow = new ForbiddenFilesWindow(WindowManager);
+                forbiddenFilesWindow.CloseGameClicked += (s, e) =>
+                {
+                    forbiddenFilesWindow.Close();
+                    FadeMusicExit();
+                };
+                forbiddenFilesWindow.DeleteFilesClicked += (s, e) =>
+                {
+                    if (DeleteForbiddenFiles(presentFiles))
+                        forbiddenFilesWindow.Close();
+                };
+
+                DarkeningPanel.AddAndInitializeWithControl(WindowManager, forbiddenFilesWindow);
+                forbiddenFilesWindow.SetDescription(description);
             }
 
+        }
+
+        /// <summary>
+        /// Deletes the files that interfere with the mod.
+        /// Returns true if all of them were deleted successfully.
+        /// </summary>
+        private bool DeleteForbiddenFiles(List<string> files)
+        {
+            List<string> failedFiles = new List<string>();
+
+            foreach (string file in files)
+            {
+                try
+                {
+                    FileInfo fileInfo = SafePath.GetFile(ProgramConstants.GamePath, file);
+                    if (fileInfo.Exists)
+                    {
+                        fileInfo.Delete();
+                        Logger.Log($"Deleted interfering file: {fileInfo.FullName}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Log($"Failed to delete interfering file {file}: {ex}");
+                    failedFiles.Add(file);
+                }
+            }
+
+            if (failedFiles.Count > 0)
+            {
+                XNAMessageBox.Show(WindowManager,
+                    "Failed to Delete Conflicting Files".L10N("Client:Main:FailedToDeleteInterferingFilesTitle"),
+                    string.Join(Environment.NewLine, failedFiles));
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -900,7 +950,7 @@ namespace DTAClient.DXGUI.Generic
             }
             else if (Updater.VersionState == VersionState.OUTDATED && Updater.ManualUpdateRequired)
             {
-                lblUpdateStatus.Text = "An update is available. Manual download & installation required.".L10N("Client:Main:UpdateAvailableManualDownloadRequired");
+                lblUpdateStatus.Text = "Manual download required.".L10N("Client:Main:UpdateAvailableManualDownloadRequired");
                 lblUpdateStatus.Enabled = true;
                 lblUpdateStatus.DrawUnderline = false;
                 manualUpdateQueryWindow.SetInfo(Updater.ServerGameVersion, Updater.ManualDownloadURL);
