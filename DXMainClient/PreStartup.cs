@@ -355,7 +355,18 @@ namespace DTAClient
         {
             try
             {
-                FileInfo settingsFile = SafePath.GetFile(ProgramConstants.GamePath, ClientConfiguration.Instance.SettingsIniName);
+                string settingsIniName = "RA2MD.ini";
+
+                FileInfo clientDefinitionsFile = SafePath.GetFile(
+                    ProgramConstants.GetBaseResourcePath(), ClientConfiguration.CLIENT_DEFS);
+
+                if (clientDefinitionsFile.Exists)
+                {
+                    var clientDefinitionsIni = new IniFile(clientDefinitionsFile.FullName);
+                    settingsIniName = clientDefinitionsIni.GetStringValue("Settings", "SettingsFile", settingsIniName);
+                }
+
+                FileInfo settingsFile = SafePath.GetFile(ProgramConstants.GamePath, settingsIniName);
                 if (settingsFile.Exists)
                 {
                     var settingsIni = new IniFile(settingsFile.FullName);
