@@ -1109,9 +1109,9 @@ namespace DTAClient.DXGUI.Campaign
             var categories = new List<CampaignCategory>();
 
             string iniPath = SafePath.CombineFilePath(ProgramConstants.GetResourcePath(), "CampaignSelector.ini");
-            if (!File.Exists(iniPath))
+            if (!IniFile.FileExists(iniPath))
                 iniPath = SafePath.CombineFilePath(ProgramConstants.GetBaseResourcePath(), "CampaignSelector.ini");
-            if (!File.Exists(iniPath))
+            if (!IniFile.FileExists(iniPath))
                 return categories;
 
             var ini = new CCIniFile(iniPath);
