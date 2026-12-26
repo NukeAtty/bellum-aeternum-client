@@ -72,6 +72,19 @@ namespace DTAClient.DXGUI.Generic
         /// </summary>
         public bool CloseAfterLaunch { get; set; }
 
+        /// <summary>
+        /// Whether the window should stay visible after the launched game exits
+        /// instead of returning to the main menu.
+        /// </summary>
+        public bool ShouldRemainOpenAfterGameExit { get; set; }
+
+        /// <summary>
+        /// Whether the window should close when a saved game is launched.
+        /// Used when the window was opened from the campaign selector so that
+        /// the mission selection screen remains visible instead.
+        /// </summary>
+        public bool CloseAfterLaunch { get; set; }
+
         public override void Initialize()
         {
             Name = "GameLoadingWindow";

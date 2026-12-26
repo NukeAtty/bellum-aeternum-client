@@ -17,6 +17,16 @@ This document lists all the breaking changes and how to address them. Each secti
 
 ## Unreleased
 
+- **`MPMapsPath` is now resolved relative to the game directory.** It is resolved consistently with the map loader.
+
+- **Game modes can define a `Description`.** Add `Description=` to a game mode's section in `MPMaps.ini` to show a tooltip when hovering over the game-mode filter. Use `@` for line breaks. The text is localized via the `INI:GameModes:<Name>:Description` translation key.
+
+- **Game modes with `MultiplayerOnly=yes` are hidden from the Skirmish lobby.** LAN and CnCNet lobbies are unaffected.
+
+- **Player slots follow the selected map's maximum player count.** Spectators do not consume player slots, and excess players are forced to spectator.
+
+- **Options window tabs are configurable via INI.** Define tabs with `[OptionsWindowTab0]` … `[OptionsWindowTab6]` sections in `OptionsWindow.ini`, each supporting `Text`, `Width`, `Texture` and `TexturePressed`. Setting `Vertical=yes` in `[tabControl]` lays out the tabs vertically.
+
 - **Side, random selector and spectator icons are now loaded from `Icons/Sides/`.** The client previously loaded `<side name>icon.png`, `<random selector name>icon.png` and `randomicon.png` from the `Resources` root, and `spectatoricon.png` from `Icons/`. Move these files into `Resources/Icons/Sides/`. The code now loads them from `Icons/Sides/<name>icon.png` and `Icons/Sides/spectatoricon.png`.
 
 - **`MPMapsPath` is now resolved relative to the game directory.** Previously the map loader resolved `MPMapsPath` against the game directory while game-mode initialization resolved it against the `Resources` directory, which duplicated the `Resources` prefix for configurations whose `MPMapsPath` already included it. It is now resolved consistently against the game directory, matching the map loader.

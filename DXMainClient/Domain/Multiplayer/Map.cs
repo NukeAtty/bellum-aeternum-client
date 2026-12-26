@@ -654,7 +654,6 @@ namespace DTAClient.Domain.Multiplayer
                 Logger.Log("Ignoring invalid ExtraIniName \"" + ExtraININame + "\" in custom map " + BaseFilePath);
             }
             else if (!string.IsNullOrEmpty(ExtraININame))
-            {
                 string extraIniPath = SafePath.CombineFilePath(ProgramConstants.GetBaseResourcePath(), "Configs", "Map Code", ExtraININame);
                 Encoding extraIniEncoding = MapCodeHelper.GetMapEncoding(extraIniPath);
                 var extraIni = new IniFile(extraIniPath, extraIniEncoding);

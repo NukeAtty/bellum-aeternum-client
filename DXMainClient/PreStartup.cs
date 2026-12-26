@@ -22,6 +22,7 @@ using ClientCore.I18N;
 using System.Globalization;
 using System.Security;
 using System.Transactions;
+using DTAClient.DXGUI;
 using DTAClient.DXGUI.Multiplayer.GameLobby;
 
 namespace DTAClient

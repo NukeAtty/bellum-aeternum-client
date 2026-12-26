@@ -45,6 +45,14 @@ namespace ClientGUI
         public static bool SuppressGameInProgressWindow { get; set; }
 
         /// <summary>
+        /// When set, the game-in-progress overlay is not shown for the next
+        /// launched game so that the underlying client UI stays visible.
+        /// The flag is consumed by the game-in-progress window when the game
+        /// process starts.
+        /// </summary>
+        public static bool SuppressGameInProgressWindow { get; set; }
+
+        /// <summary>
         /// Starts the main game process.
         /// </summary>
         /// <param name="suppressGameInProgressWindow">If true, the game-in-progress
