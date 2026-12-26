@@ -7,6 +7,6 @@
     <PackageReference Include="Ude.NetStandard" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Rampastring.XNAUI\Rampastring.Tools\Rampastring.Tools.csproj" />
+    <ProjectReference Include="..\Dependencies\Rampastring.Tools\Rampastring.Tools.csproj" />
   </ItemGroup>
 </Project>

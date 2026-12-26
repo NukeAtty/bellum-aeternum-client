@@ -27,6 +27,8 @@ To build the client, **you must use Git to clone the repository**, instead of do
 git submodule update --init --recursive
 ```
 
+Bellum Aeternum uses the public CnCNet submodules. Its customizations are compiled from [Dependencies](Dependencies/README.md). If your clone still points to the old forks, follow the [one-time migration steps](Dependencies/README.md#existing-clones).
+
 Building for **any** platform requires the .NET SDK 10.0. Editing the source code requires Visual Studio 2026 or newer, or Rider 2025.3 or newer. A modern version of Visual Studio Code also works, but is not officially supported.
 To debug WindowsXNA builds the .NET SDK 10.0 x86 is additionally required.
 When using the included build scripts, [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) is required.

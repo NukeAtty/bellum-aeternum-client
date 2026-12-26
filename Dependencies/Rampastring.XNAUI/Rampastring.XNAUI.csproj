@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <UpstreamRoot>$(MSBuildThisFileDirectory)../../Rampastring.XNAUI</UpstreamRoot>
+  </PropertyGroup>
+  <Import Project="../Rampastring.props" />
+
+  <ItemGroup>
+    <ProjectReference Remove="$(ToolsSubmoduleProjectPath)" />
+    <ProjectReference Include="../Rampastring.Tools/Rampastring.Tools.csproj" />
+    <Reference Include="System.IO.Compression" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
+  </ItemGroup>
+
+  <!-- These paths in the upstream project are relative to the project directory. -->
+  <ItemGroup Condition="!$(DefineConstants.Contains('XNA'))">
+    <Compile Remove="$(UpstreamRoot)/Input/KeyboardEventArgs.cs;$(UpstreamRoot)/Input/KeyboardEventInput.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="$(DefineConstants.Contains('XNA'))">
+    <Reference Update="Microsoft.Xna.Framework;Microsoft.Xna.Framework.Game;Microsoft.Xna.Framework.Graphics"
+               HintPath="$(UpstreamRoot)/References/XNA/%(Identity).dll" />
+    <None Include="$(UpstreamRoot)/References/XNA/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

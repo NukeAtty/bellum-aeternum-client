@@ -11,8 +11,6 @@ using ClientCore.I18N;
 
 using DTAClient.DXGUI;
 
-using DTAClient.DXGUI;
-
 using Rampastring.Tools;
 
 namespace DTAClient.Online

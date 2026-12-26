@@ -6,7 +6,7 @@
     <ProjectReference Include="..\ClientCore\ClientCore.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Rampastring.XNAUI\Rampastring.XNAUI.csproj" />
+    <ProjectReference Include="..\Dependencies\Rampastring.XNAUI\Rampastring.XNAUI.csproj" />
   </ItemGroup>
   <ItemGroup Condition="$(Configuration.Contains('GL'))">
     <!--Remove WinForm-->

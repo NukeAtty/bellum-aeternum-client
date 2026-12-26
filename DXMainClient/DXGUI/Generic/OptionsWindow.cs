@@ -29,6 +29,7 @@ namespace DTAClient.DXGUI.Generic
         private const int DISPLAY_INDEX = 0;
         private const int UPDATER_INDEX = 4;
         private const int COMPONENTS_INDEX = 5;
+
         private ClientTabControl tabControl;
 
         private XNAOptionsPanel[] optionsPanels;

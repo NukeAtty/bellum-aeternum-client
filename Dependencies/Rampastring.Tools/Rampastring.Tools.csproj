@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <UpstreamRoot>$(MSBuildThisFileDirectory)../../Rampastring.XNAUI/Rampastring.Tools</UpstreamRoot>
+  </PropertyGroup>
+  <Import Project="../Rampastring.props" />
+</Project>

@@ -1,0 +1,21 @@
+<Project>
+  <!-- Use the dependency's own build settings, just as in its checkout. -->
+  <PropertyGroup>
+    <DirectoryBuildPropsPath>$(UpstreamRoot)/Directory.Build.props</DirectoryBuildPropsPath>
+    <DirectoryBuildTargetsPath>$(UpstreamRoot)/Directory.Build.targets</DirectoryBuildTargetsPath>
+    <DirectoryPackagesPropsPath>$(UpstreamRoot)/Directory.Packages.props</DirectoryPackagesPropsPath>
+  </PropertyGroup>
+
+  <Import Project="$(UpstreamRoot)/$(MSBuildProjectName).csproj" />
+
+  <!-- Local .cs files replace their upstream counterparts. Keep the checkout read-only. -->
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/**/*.cs"
+             Exclude="$(UpstreamRoot)/bin/**;$(UpstreamRoot)/obj/**;$(UpstreamRoot)/Rampastring.Tools/**;
+                      $(UpstreamRoot)/build/**;$(UpstreamRoot)/References/**;@(Compile->'$(UpstreamRoot)/%(Identity)')" />
+    <EditorConfigFiles Include="$(UpstreamRoot)/.editorconfig" />
+    <AdditionalFiles Include="$(UpstreamRoot)/NativeMethods.txt" />
+    <None Remove="README.md" />
+    <None Include="$(UpstreamRoot)/README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
